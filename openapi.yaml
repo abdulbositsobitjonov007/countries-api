@@ -1,0 +1,459 @@
+openapi: 3.0.0
+info:
+  title: Countries Database API
+  description: Comprehensive RESTful API for managing a countries database with JWT authentication
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      operationId: registerUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegister"
+        required: true
+      responses:
+        "200":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+  /auth/login:
+    post:
+      summary: Authenticate a user and return a JWT access token
+      operationId: loginUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLogin"
+        required: true
+      responses:
+        "200":
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+  /countries:
+    get:
+      summary: Retrieve a list of countries with optional pagination and filtering
+      operationId: getCountries
+      parameters:
+      - name: limit
+        in: query
+        description: Maximum number of countries to return
+        required: false
+        schema:
+          minimum: 1
+          type: integer
+      - name: offset
+        in: query
+        description: Number of countries to skip
+        required: false
+        schema:
+          minimum: 0
+          type: integer
+      - name: continent
+        in: query
+        description: Filter by continent
+        required: false
+        schema:
+          type: string
+      - name: region
+        in: query
+        description: Filter by region
+        required: false
+        schema:
+          type: string
+      - name: language
+        in: query
+        description: Filter by language
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: List of countries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Country"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+      security:
+      - BearerAuth: []
+    post:
+      summary: Add a new country record
+      operationId: addCountry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Country"
+        required: true
+      responses:
+        "201":
+          description: Country created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+      security:
+      - BearerAuth: []
+  /countries/{code}:
+    get:
+      summary: Retrieve detailed information about a specific country by its 2-letter ISO code
+      operationId: getCountryByCode
+      parameters:
+      - name: code
+        in: path
+        description: 2-letter ISO country code
+        required: true
+        schema:
+          maxLength: 2
+          minLength: 2
+          type: string
+      responses:
+        "200":
+          description: Country details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+      security:
+      - BearerAuth: []
+    put:
+      summary: Update an existing country record
+      operationId: updateCountry
+      parameters:
+      - name: code
+        in: path
+        description: 2-letter ISO country code
+        required: true
+        schema:
+          maxLength: 2
+          minLength: 2
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Country"
+        required: true
+      responses:
+        "200":
+          description: Country updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+      security:
+      - BearerAuth: []
+    delete:
+      summary: Delete a country record
+      operationId: deleteCountry
+      parameters:
+      - name: code
+        in: path
+        description: 2-letter ISO country code
+        required: true
+        schema:
+          maxLength: 2
+          minLength: 2
+          type: string
+      responses:
+        "204":
+          description: Country deleted successfully
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "401":
+          description: Unauthorized - missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "404":
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+      security:
+      - BearerAuth: []
+components:
+  schemas:
+    UserRegister:
+      required:
+      - email
+      - password
+      - username
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    UserLogin:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: JWT access token
+    CountryName:
+      type: object
+      properties:
+        common:
+          type: string
+        official:
+          type: string
+    Currency:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+    Country:
+      required:
+      - area
+      - capital
+      - code
+      - continent
+      - currencies
+      - languages
+      - name
+      - population
+      - region
+      - subregion
+      - timezones
+      type: object
+      properties:
+        code:
+          maxLength: 2
+          minLength: 2
+          type: string
+          description: 2-letter ISO code
+        name:
+          $ref: "#/components/schemas/CountryName"
+        continent:
+          type: string
+        region:
+          type: string
+        subregion:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        capital:
+          type: array
+          items:
+            type: string
+        population:
+          type: integer
+        area:
+          type: number
+          description: Area in square kilometers
+        currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Currency"
+        timezones:
+          type: array
+          items:
+            type: string
+    ErrorModel:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+    inline_response_200:
+      type: object
+      properties:
+        message:
+          type: string
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
